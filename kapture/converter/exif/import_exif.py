@@ -80,6 +80,8 @@ def convert_dms_to_float(
         convert_rational_to_float(dms[1]) / 60 + \
         convert_rational_to_float(dms[2]) / 3600
     # handle South or west coordinates.
+    if isinstance(reference, bytes):  # as returned by piexif.load
+        reference = reference.decode()
     if reference is not None and reference.upper() in ['S', 'W']:
         decimal *= -1
     return decimal
@@ -119,6 +121,8 @@ def convert_gps_to_kapture_record(
     )
     position['z'] = convert_rational_to_float(
         rational_num=gps_info.get(piexif.GPSIFD.GPSAltitude, 0.0))
+    if gps_info.get(piexif.GPSIFD.GPSAltitudeRef) == 1:  # below sea level
+        position['z'] *= -1
     position['dop'] = convert_rational_to_float(
         rational_num=gps_info.get(piexif.GPSIFD.GPSDOP, 0.0))
     position['utc'] = 0.
