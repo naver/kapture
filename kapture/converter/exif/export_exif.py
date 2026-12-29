@@ -80,11 +80,11 @@ def gps_record_to_exif_dict(
     gps_infos = {
             piexif.GPSIFD.GPSVersionID: (2, 0, 0, 0),
             piexif.GPSIFD.GPSLongitude: longitude_hms,
-            piexif.GPSIFD.GPSLongitudeRef: b'N',
+            piexif.GPSIFD.GPSLongitudeRef: (lng_deg[3] or 'E').encode(),
             piexif.GPSIFD.GPSLatitude: latitude_hms,
-            piexif.GPSIFD.GPSLatitudeRef: b'E',
-            piexif.GPSIFD.GPSAltitude: convert_rational_from_float(round(gps_record.z, 1)),
-            piexif.GPSIFD.GPSAltitudeRef: 1,
+            piexif.GPSIFD.GPSLatitudeRef: (lat_deg[3] or 'N').encode(),
+            piexif.GPSIFD.GPSAltitude: convert_rational_from_float(round(abs(gps_record.z), 1)),
+            piexif.GPSIFD.GPSAltitudeRef: int(gps_record.z < 0),  # 1: below sea level
             piexif.GPSIFD.GPSTimeStamp: convert_rational_from_float(gps_record.utc),
             piexif.GPSIFD.GPSDOP: convert_rational_from_float(gps_record.dop)
     }
